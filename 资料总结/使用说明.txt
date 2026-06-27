@@ -1,0 +1,137 @@
+﻿# 📖 通用复习资料生成器 — 使用说明
+
+## 一、功能简介
+
+本工具可以读取任意 **TXT 文本文件**（如从 PDF 中提取的课件/教材内容），调用 Agnes AI 自动整理成**结构化的 Word 复习资料**，包含名词解释、简答题、论述题、计算题四大板块，并标注重要程度（★★★/★★/★）。
+
+**适用场景：** 期末复习、课程总结、课件整理
+
+---
+
+## 二、前置条件
+
+| 项目 | 要求 |
+|------|------|
+| Python 版本 | Python 3.10 或以上 |
+| 依赖库 | `openai`、`python-docx` |
+| API 密钥 | Agnes AI 的 API Key（sk-开头） |
+
+### 安装依赖
+
+打开 PowerShell，运行：
+
+```powershell
+pip install openai python-docx
+```
+
+---
+
+## 三、快速开始（三步搞定）
+
+### 第 1 步：准备 TXT 文件
+
+如果你已有 PDF，先用提取工具转为 TXT：
+
+```powershell
+python extract_pdf_to_txt.py 你的课件.pdf
+```
+
+或直接使用已有的 TXT 文件。
+
+### 第 2 步：设置 API 密钥
+
+在同一个 PowerShell 窗口中运行：
+
+```powershell
+$env:AGNES_API_KEY = "API 密钥"
+$env:AGNES_BASE_URL = "https://apihub.agnes-ai.com/v1"
+```
+
+> ⚠️ 注意：环境变量只对当前 PowerShell 窗口有效，关闭后需重新设置。
+
+### 第 3 步：运行生成命令
+
+```powershell
+python summarize_to_review.py <输入TXT路径> [输出DOCX路径]
+```
+
+**示例：**
+
+```powershell
+# 基本用法（自动生成同名 docx）
+python summarize_to_review.py chapter9.txt
+
+# 指定输出文件名
+python summarize_to_review.py chapter9.txt 湿地生态学_复习资料.docx
+```
+
+运行完成后，会在当前目录生成 Word 格式的复习资料。
+
+---
+---
+
+## 四、输出内容说明
+
+生成的 Word 文档包含以下结构：
+
+| 板块 | 说明 |
+|------|------|
+| 📘 课程名称 | 从文本中自动推断的课程名 |
+| 📝 名词解释 | 术语定义 + 关键特征 |
+| ❓ 简答题 | 题目 + 3-5 个要点 |
+| 💬 论述题 | 题目 + 逻辑结构（定义→原理→意义→应用） |
+| 🔢 计算题 | 公式 + 变量含义 + 应用步骤 |
+| 🎯 考试策略提示 | 各类题型的答题技巧 |
+| ⭐ 重要程度标注 | ★★★（核心）、★★（重要）、★（一般） |
+
+---
+
+## 六、常见问题
+
+### Q1：提示 "Connection error" 或 "Request timed out"
+
+**原因：** API 响应时间较长（文本越长越慢）
+
+**解决：**
+- 已内置 120 秒超时和自动重试，一般会自动恢复
+- 如果仍失败，检查网络连接是否正常
+- 大文件建议分段处理
+
+### Q2：输出的 Word 文档中 Emoji 显示为问号
+
+**原因：** Windows 旧版控制台的编码问题
+
+**解决：** 本脚本已内置修复，如仍有问题可在运行前执行：
+
+```powershell
+chcp 65001
+```
+
+### Q3：如何调整生成的内容风格？
+
+编辑 `summarize_to_review.py` 文件中 `call_llm_for_summary` 函数的 `prompt` 变量，修改提示词即可自定义输出格式。
+
+### Q4：支持哪些模型？
+
+默认使用 `agnes-2.0-flash`，也可通过环境变量或命令行参数指定其他模型。
+
+---
+
+## 七、文件清单
+
+| 文件 | 说明 |
+|------|------|
+| `summarize_to_review.py` | 主程序：TXT → Word 复习资料 |
+| `extract_pdf_to_txt.py` | PDF 文本提取工具 |
+| `README_使用说明.md` | 本说明文档 |
+
+---
+
+## 八、技术支持
+
+如遇问题，请检查：
+
+1. Python 版本：`python --version`
+2. 依赖安装：`pip list | findstr openai`
+3. API 密钥：`echo $env:AGNES_API_KEY`
+4. 网络连接：能否访问 `https://apihub.agnes-ai.com`
